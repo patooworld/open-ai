@@ -3,8 +3,8 @@ import { ArrowRight } from 'lucide-react'
 
 const exampleMessages = [
   {
-    heading: 'How to use',
-    message: 'How does PATOOWORLD AI assist users?'
+    heading: 'Education',
+    message: 'Effective strategies learning online maths and science quizzes in educational systems'
   },
    {
     heading: 'AI-Powered Automation',
