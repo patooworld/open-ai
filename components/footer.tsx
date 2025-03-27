@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React from 'react'
-import { SiLinkedin, SiGithub, SiX } from 'react-icons/si'
+import { SiLinkedin, SiGithub, SiX, SiFacebook } from 'react-icons/si'
 import { Button } from './ui/button'
 
 const Footer: React.FC = () => {
@@ -32,6 +32,15 @@ const Footer: React.FC = () => {
         >
           <Link href="https://github.com/patooworld" target="_blank">
             <SiGithub size={18} />
+          </Link>
+        </Button>
+        <Button
+          variant={'ghost'}
+          size={'icon'}
+          className="text-muted-foreground/50"
+        >
+          <Link href="https://facebook.com/patooworld1" target="_blank">
+            <SiFacebook size={18} />
           </Link>
         </Button>
       </div>
