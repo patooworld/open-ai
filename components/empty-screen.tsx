@@ -3,19 +3,19 @@ import { ArrowRight } from 'lucide-react'
 
 const exampleMessages = [
   {
-    heading: 'What is DeepSeek R1?',
-    message: 'What is DeepSeek R1?'
+    heading: 'Education',
+    message: 'Effective strategies learning online maths and science quizzes in educational systems'
+  },
+   {
+    heading: 'AI-Powered Automation',
+    message: 'Automate Tasks and Warehous Management System'
   },
   {
-    heading: 'Why is Nvidia growing rapidly?',
-    message: 'Why is Nvidia growing rapidly?'
+    heading: 'AI-Powered Personal Assistant',
+    message: 'Automates tasks, schedules appointments, and provides personalized recommendations'
   },
   {
-    heading: 'Tesla vs Rivian',
-    message: 'Tesla vs Rivian'
-  },
-  {
-    heading: 'Summary: https://arxiv.org/pdf/2501.05707',
+    heading: 'Summary',
     message: 'Summary: https://arxiv.org/pdf/2501.05707'
   }
 ]
