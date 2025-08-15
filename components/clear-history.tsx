@@ -27,6 +27,7 @@ export function ClearHistory({ empty }: ClearHistoryProps) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
+        <Button>
           Clear History
        </Button>
       </AlertDialogTrigger>
