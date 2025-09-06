@@ -8,8 +8,14 @@ export interface Model {
 export const models: Model[] = [
      {
     id: 'gemini-2.0-flash',
-    name: 'Omni Flash', 
-    provider: 'Deep Learning (Study, Search and Research In-depth understanding of any subject from Computer Vision)',
+    name: 'Omni 2.0', 
+    provider: 'PATOOWORLD AI',
+    providerId: 'google'
+   },
+   {
+    id: 'gemini-2.5-flash',
+    name: 'Omni 2.5', 
+    provider: 'PATOOWORLD AI',
     providerId: 'google'
    },
 ]
