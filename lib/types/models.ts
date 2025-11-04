@@ -6,16 +6,10 @@ export interface Model {
 }
 
 export const models: Model[] = [
-     {
-    id: 'gemini-2.0-flash',
-    name: 'Omni 2.0', 
-    provider: 'Google GenAI',
-    providerId: 'google'
-   },
    {
     id: 'gemini-2.5-flash',
-    name: 'Omni 2.5', 
-    provider: 'Google GenAI',
+    name: 'Omni', 
+    provider: 'Patooworld',
     providerId: 'google'
    },
 ]
