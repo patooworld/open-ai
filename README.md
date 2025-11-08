@@ -1,4 +1,4 @@
-# PATOOWORLD
+# PATOOWORLD OMNI
 
 Your AI-powered search engine with speed of light.
 
