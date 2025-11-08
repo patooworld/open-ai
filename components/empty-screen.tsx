@@ -1,24 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { ArrowRight } from 'lucide-react'
 
-const exampleMessages = [
-  {
-    heading: 'Education',
-    message: 'Effective strategies learning online maths and science quizzes in educational systems'
-  },
-   {
-    heading: 'AI-Powered Automation',
-    message: 'Automate Tasks and Warehous Management System'
-  },
-  {
-    heading: 'AI-Powered Personal Assistant',
-    message: 'Automates tasks, schedules appointments, and provides personalized recommendations'
-  },
-  {
-    heading: 'Summary',
-    message: 'Summary: https://arxiv.org/pdf/2501.05707'
-  }
-]
+const exampleMessages = []
 export function EmptyScreen({
   submitMessage,
   className
