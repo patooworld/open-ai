@@ -9,7 +9,7 @@ export const models: Model[] = [
    {
     id: 'gemini-2.5-flash',
     name: 'Omni', 
-    provider: 'Patooworld',
+    provider: 'Google GenAI',
     providerId: 'google'
    },
 ]
