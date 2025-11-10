@@ -8,7 +8,7 @@ export const Header: React.FC = async () => {
   return (
     <header className="fixed w-full p-2 flex justify-between items-center z-10 backdrop-blur md:backdrop-blur-none bg-background/80 md:bg-transparent">
       <div>
-        <a href="/">
+        <a href="https://app.patooworld.com">
           <img src="google.svg" />
           <span className="sr-only"></span>
         </a>
