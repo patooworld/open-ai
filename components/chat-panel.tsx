@@ -158,8 +158,6 @@ export function ChatPanel({
               </Button>
             </div>
           </div>
-          <div className="text-center text-xs text-muted-foreground mt-2 px-4 space-y-1">
-          <p>Omni can make mistakes, always check its response.</p>
         </div>
 
         {messages.length === 0 && (
