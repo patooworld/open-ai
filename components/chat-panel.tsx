@@ -171,6 +171,8 @@ export function ChatPanel({
           />
         )}
       </form>
+        <div className="text-center text-xs text-muted-foreground mt-2 px-4 space-y-1">
+          <p>Omni can make mistakes, always check its response.</p>
     </div>
   )
 }
