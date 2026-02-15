@@ -79,8 +79,7 @@ export function ChatPanel({
       )}
     >
       {messages.length === 0 && (
-        
-        <img src="icon.png"/>
+        <img src="public/icon.png"/>
 
       )}
       <form
