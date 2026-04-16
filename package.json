@@ -10,7 +10,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^1.1.5",
+    "@ai-sdk/anthropic": "^3.0.0",
     "@ai-sdk/azure": "^1.1.5",
     "@ai-sdk/deepseek": "^0.1.6",
     "@ai-sdk/fireworks": "^0.1.6",
