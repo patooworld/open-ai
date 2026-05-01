@@ -5,6 +5,10 @@ const exampleMessages = [
   {
     heading: 'Create and Develop',
     message: 'Effective strategies Building Solftware applications'
+  },
+  {
+    heading: 'Grow local Business',
+    message: 'I have an onlineStore, help me with 10 most common and effective strategies to grow it'
   }
 ]
 export function EmptyScreen({
