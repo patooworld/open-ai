@@ -58,7 +58,7 @@ Your AI-powered search engine with speed of light.
 - Docker deployment ready
 - Browser search engine integration
 
-## 🧱 Stack
+##  Stack
 
 ### Core Framework
 
