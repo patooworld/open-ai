@@ -5,7 +5,7 @@ Your AI-powered search engine with speed of light.
 ## 🗂️ Overview
 
 - 🛠 [Features](#-features)
-- 🧱 [Stack](#-stack)
+- 💰 [Stack](#-stack)
 - 🚀 [Quickstart](#-quickstart)
 - 🌐 [Deploy](#-deploy)
 - 🔎 [Search Engine](#-search-engine)
