@@ -25,29 +25,47 @@ const SEARXNG_MAX_RESULTS = Math.max(
 const CACHE_TTL = 3600 // Cache time-to-live in seconds (1 hour)
 const CACHE_EXPIRATION_CHECK_INTERVAL = 3600000 // 1 hour in milliseconds
 
+// MOCKED — in-memory cache fallback when Redis is unavailable
+const inMemorySearchCache = new Map<
+  string,
+  { value: string; expiresAt: number }
+>()
+
 let redisClient: Redis | ReturnType<typeof createClient> | null = null
+let redisUnavailable = false
 
 // Initialize Redis client based on environment variables
 async function initializeRedisClient() {
+  if (redisUnavailable) return null
   if (redisClient) return redisClient
 
   const useLocalRedis = process.env.USE_LOCAL_REDIS === 'true'
 
-  if (useLocalRedis) {
-    const localRedisUrl =
-      process.env.LOCAL_REDIS_URL || 'redis://localhost:6379'
-    redisClient = createClient({ url: localRedisUrl })
-    await redisClient.connect()
-  } else {
-    const upstashRedisRestUrl = process.env.UPSTASH_REDIS_REST_URL
-    const upstashRedisRestToken = process.env.UPSTASH_REDIS_REST_TOKEN
+  try {
+    if (useLocalRedis) {
+      const localRedisUrl =
+        process.env.LOCAL_REDIS_URL || 'redis://localhost:6379'
+      const client = createClient({ url: localRedisUrl })
+      await client.connect()
+      redisClient = client
+    } else {
+      const upstashRedisRestUrl = process.env.UPSTASH_REDIS_REST_URL
+      const upstashRedisRestToken = process.env.UPSTASH_REDIS_REST_TOKEN
 
-    if (upstashRedisRestUrl && upstashRedisRestToken) {
-      redisClient = new Redis({
-        url: upstashRedisRestUrl,
-        token: upstashRedisRestToken
-      })
+      if (upstashRedisRestUrl && upstashRedisRestToken) {
+        redisClient = new Redis({
+          url: upstashRedisRestUrl,
+          token: upstashRedisRestToken
+        })
+      }
     }
+  } catch (error) {
+    console.warn(
+      '[AI Studio] Redis unavailable in advanced-search — using in-memory cache:',
+      error instanceof Error ? error.message : error
+    )
+    redisUnavailable = true
+    redisClient = null
   }
 
   return redisClient
@@ -59,18 +77,26 @@ async function getCachedResults(
 ): Promise<SearXNGSearchResults | null> {
   try {
     const client = await initializeRedisClient()
-    if (!client) return null
-
-    let cachedData: string | null
-    if (client instanceof Redis) {
-      cachedData = await client.get(cacheKey)
-    } else {
-      cachedData = await client.get(cacheKey)
+    if (!client) {
+      const entry = inMemorySearchCache.get(cacheKey)
+      if (entry && entry.expiresAt > Date.now()) {
+        return JSON.parse(entry.value)
+      }
+      inMemorySearchCache.delete(cacheKey)
+      return null
     }
+
+    const cachedData = (
+      client instanceof Redis
+        ? await client.get<string>(cacheKey)
+        : await client.get(cacheKey)
+    ) as string | null
 
     if (cachedData) {
       console.log(`Cache hit for key: ${cacheKey}`)
-      return JSON.parse(cachedData)
+      return typeof cachedData === 'string'
+        ? JSON.parse(cachedData)
+        : (cachedData as unknown as SearXNGSearchResults)
     } else {
       console.log(`Cache miss for key: ${cacheKey}`)
       return null
@@ -87,10 +113,16 @@ async function setCachedResults(
   results: SearXNGSearchResults
 ): Promise<void> {
   try {
-    const client = await initializeRedisClient()
-    if (!client) return
-
     const serializedResults = JSON.stringify(results)
+    const client = await initializeRedisClient()
+    if (!client) {
+      inMemorySearchCache.set(cacheKey, {
+        value: serializedResults,
+        expiresAt: Date.now() + CACHE_TTL * 1000
+      })
+      return
+    }
+
     if (client instanceof Redis) {
       await client.set(cacheKey, serializedResults, { ex: CACHE_TTL })
     } else {
@@ -105,6 +137,13 @@ async function setCachedResults(
 // Function to periodically clean up expired cache entries
 async function cleanupExpiredCache() {
   try {
+    const now = Date.now()
+    for (const [key, entry] of inMemorySearchCache.entries()) {
+      if (entry.expiresAt <= now) {
+        inMemorySearchCache.delete(key)
+      }
+    }
+
     const client = await initializeRedisClient()
     if (!client) return
 
