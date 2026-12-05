@@ -1,5 +1,5 @@
 
-FROM oven/bun:1.3.13-alpine
+FROM oven/bun:1.4.5-alpine
 
 RUN apk add --no-cache nodejs npm git
 
