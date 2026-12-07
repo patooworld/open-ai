@@ -66,8 +66,8 @@
   "devDependencies": {
     "@types/jsdom": "^28.0.0",
     "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "@types/react-syntax-highlighter": "^15.5.13",
     "eslint": "^10.0.0",
     "eslint-config-next": "^16.0.0",
