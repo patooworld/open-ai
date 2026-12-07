@@ -132,7 +132,7 @@ export function getToolCallModel(model?: string) {
         process.env.NEXT_PUBLIC_OLLAMA_TOOL_CALL_MODEL || modelName
       return getModel(`ollama:${ollamaModel}`)
     case 'google':
-      return getModel('google:gemini-2.0-flash')
+      return getModel('google:gemini-2.5-flash')
     default:
       return getModel('openai:gpt-4o-mini')
   }
