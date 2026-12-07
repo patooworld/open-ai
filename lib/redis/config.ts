@@ -200,122 +200,6 @@ class LocalPipelineWrapper {
   }
 }
 
-// MOCKED — in-memory fallback when Redis is not configured, data lost on container sleep
-const inMemoryHashes = new Map<string, Record<string, unknown>>()
-const inMemorySortedSets = new Map<string, Map<string, number>>()
-
-class InMemoryPipelineWrapper {
-  private operations: Array<() => Promise<unknown>> = []
-  private wrapper: InMemoryRedisWrapper
-
-  constructor(wrapper: InMemoryRedisWrapper) {
-    this.wrapper = wrapper
-  }
-
-  hgetall(key: string) {
-    this.operations.push(() => this.wrapper.hgetall(key))
-    return this
-  }
-
-  del(key: string) {
-    this.operations.push(() => this.wrapper.del(key))
-    return this
-  }
-
-  zrem(key: string, member: string) {
-    this.operations.push(() => this.wrapper.zrem(key, member))
-    return this
-  }
-
-  hmset(key: string, value: Record<string, any>) {
-    this.operations.push(() => this.wrapper.hmset(key, value))
-    return this
-  }
-
-  zadd(key: string, score: number, member: string) {
-    this.operations.push(() => this.wrapper.zadd(key, score, member))
-    return this
-  }
-
-  async exec() {
-    const results = []
-    for (const op of this.operations) {
-      results.push(await op())
-    }
-    return results
-  }
-}
-
-class InMemoryRedisWrapper {
-  async zrange(
-    key: string,
-    start: number,
-    stop: number,
-    options?: { rev: boolean }
-  ): Promise<string[]> {
-    const set = inMemorySortedSets.get(key)
-    if (!set || set.size === 0) return []
-    const sorted = Array.from(set.entries()).sort((a, b) =>
-      options?.rev ? b[1] - a[1] : a[1] - b[1]
-    )
-    const len = sorted.length
-    const normalizedStart = start < 0 ? Math.max(0, len + start) : start
-    const normalizedStop = stop < 0 ? len + stop : stop
-    if (normalizedStart > normalizedStop || normalizedStart >= len) return []
-    return sorted
-      .slice(normalizedStart, normalizedStop + 1)
-      .map(([member]) => member)
-  }
-
-  async hgetall<T extends Record<string, unknown>>(
-    key: string
-  ): Promise<T | null> {
-    const entry = inMemoryHashes.get(key)
-    return entry ? ({ ...entry } as T) : null
-  }
-
-  pipeline() {
-    return new InMemoryPipelineWrapper(this)
-  }
-
-  async hmset(key: string, value: Record<string, any>): Promise<'OK' | number> {
-    const existing = inMemoryHashes.get(key) || {}
-    inMemoryHashes.set(key, { ...existing, ...value })
-    return 'OK'
-  }
-
-  async zadd(
-    key: string,
-    score: number,
-    member: string
-  ): Promise<number | null> {
-    let set = inMemorySortedSets.get(key)
-    if (!set) {
-      set = new Map<string, number>()
-      inMemorySortedSets.set(key, set)
-    }
-    const isNew = !set.has(member)
-    set.set(member, score)
-    return isNew ? 1 : 0
-  }
-
-  async del(key: string): Promise<number> {
-    const deletedHash = inMemoryHashes.delete(key) ? 1 : 0
-    const deletedSet = inMemorySortedSets.delete(key) ? 1 : 0
-    return Math.max(deletedHash, deletedSet)
-  }
-
-  async zrem(key: string, member: string): Promise<number> {
-    const set = inMemorySortedSets.get(key)
-    if (!set) return 0
-    return set.delete(member) ? 1 : 0
-  }
-
-  async close(): Promise<void> {
-    return
-  }
-}
-
 // Function to get a Redis client
 export async function getRedisClient(): Promise<RedisWrapper> {
   if (redisWrapper) {
@@ -329,23 +213,47 @@ export async function getRedisClient(): Promise<RedisWrapper> {
       try {
         localRedisClient = createClient({ url: localRedisUrl })
         await localRedisClient.connect()
-        redisWrapper = new RedisWrapper(localRedisClient)
-        return redisWrapper
       } catch (error) {
-        console.warn(
-          `[AI Studio] Failed to connect to local Redis at ${localRedisUrl} — falling back to in-memory store`,
-          error instanceof Error ? error.message : error
+        if (error instanceof Error) {
+          if (error.message.includes('ECONNREFUSED')) {
+            console.error(
+              `Failed to connect to local Redis at ${localRedisUrl}: Connection refused. Is Redis running?`
+            )
+          } else if (error.message.includes('ETIMEDOUT')) {
+            console.error(
+              `Failed to connect to local Redis at ${localRedisUrl}: Connection timed out. Check your network or Redis server.`
+            )
+          } else if (error.message.includes('ENOTFOUND')) {
+            console.error(
+              `Failed to connect to local Redis at ${localRedisUrl}: Host not found. Check your Redis URL.`
+            )
+          } else {
+            console.error(
+              `Failed to connect to local Redis at ${localRedisUrl}:`,
+              error.message
+            )
+          }
+        } else {
+          console.error(
+            `An unexpected error occurred while connecting to local Redis at ${localRedisUrl}:`,
+            error
+          )
+        }
+        throw new Error(
+          'Failed to connect to local Redis. Check your configuration and ensure Redis is running.'
         )
-        localRedisClient = null
       }
-    } else {
-      redisWrapper = new RedisWrapper(localRedisClient)
-      return redisWrapper
     }
-  } else if (
-    redisConfig.upstashRedisRestUrl &&
-    redisConfig.upstashRedisRestToken
-  ) {
+    redisWrapper = new RedisWrapper(localRedisClient)
+  } else {
+    if (
+      !redisConfig.upstashRedisRestUrl ||
+      !redisConfig.upstashRedisRestToken
+    ) {
+      throw new Error(
+        'Upstash Redis configuration is missing. Please check your environment variables.'
+      )
+    }
     try {
       redisWrapper = new RedisWrapper(
         new Redis({
@@ -353,17 +261,31 @@ export async function getRedisClient(): Promise<RedisWrapper> {
           token: redisConfig.upstashRedisRestToken
         })
       )
-      return redisWrapper
     } catch (error) {
-      console.warn(
-        '[AI Studio] Failed to connect to Upstash Redis — falling back to in-memory store',
-        error instanceof Error ? error.message : error
+      if (error instanceof Error) {
+        if (error.message.includes('unauthorized')) {
+          console.error(
+            'Failed to connect to Upstash Redis: Unauthorized. Check your Upstash Redis token.'
+          )
+        } else if (error.message.includes('not found')) {
+          console.error(
+            'Failed to connect to Upstash Redis: URL not found. Check your Upstash Redis URL.'
+          )
+        } else {
+          console.error('Failed to connect to Upstash Redis:', error.message)
+        }
+      } else {
+        console.error(
+          'An unexpected error occurred while connecting to Upstash Redis:',
+          error
+        )
+      }
+      throw new Error(
+        'Failed to connect to Upstash Redis. Check your configuration and credentials.'
       )
     }
   }
 
-  console.warn('[AI Studio] Redis not configured — using in-memory store')
-  redisWrapper = new InMemoryRedisWrapper() as unknown as RedisWrapper
   return redisWrapper
 }
 
