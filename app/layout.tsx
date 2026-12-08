@@ -17,7 +17,7 @@ const title = 'Open AI'
 const description = 'A fully open-source AI-powered answer engine with Unified GenAI Elites.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(''),
+  metadataBase: new URL('https://morphic.sh'),
   title,
   description,
   openGraph: {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title,
     description,
     card: 'summary_large_image',
-    creator: ''
+    creator: '@morphic'
   }
 }
 
