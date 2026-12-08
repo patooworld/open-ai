@@ -2,10 +2,7 @@ import { Button } from '@/components/ui/button'
 import { ArrowRight } from 'lucide-react'
 
 const exampleMessages = [
-  {
-    heading: 'Create and Develop',
-    message: 'Effective strategies Building Solftware applications'
-  }
+  
 ]
 export function EmptyScreen({
   submitMessage,
